@@ -1,62 +1,28 @@
 import re
 
+from dataclasses import dataclass, field
 from fractions import Fraction
+from math import floor
+from random import shuffle
 
 
-class PeriodicityError(ValueError):
-    pass
+@dataclass
+class Period:
+    input: list
+    stack: list = field(default_factory=lambda: [])
 
-
-class Period(list):
     def __invert__(self) -> Fraction:
-        return [*self, Fraction()][-1]
+        return self.stack[-1]
 
-    def __neg__(self) -> float:
-        self.insert(0, val := self.pop())
+    def __neg__(self) -> Fraction:
+        self.stack.insert(0, val := self.stack.pop())
         return val
 
+    def __pos__(self) -> 'Period':
+        return Period(self.input.copy(), self.stack.copy())
+
     def __add__(self, other):
-        self.append(Fraction(other))
-
-    def equal(self):
-        self + abs(-self - -self)
-
-    def less(self):
-        self + (~self < ~self) * abs(-self - -self)
-
-    def more(self):
-        self + (~self > ~self) * abs(-self - -self)
-
-    def what(self):
-        self + ((-self, -self)[1] if -self else -self)
-
-    def no(self):
-        self + (0 if -self else 11)
-
-    def sharp(self):
-        self + (1 + .5 * (2 <= ~self % 7 < 3 or 6 <= ~self % 7) + -self)
-
-    def flat(self):
-        self + (-1 - .5 * (~self % 7 < 1 or 3 <= ~self % 7 < 4) + -self)
-
-    def add(self):
-        self + (-self + -self)
-
-    def negate(self):
-        self + --self
-
-    def multiply(self):
-        self + -self * -self
-
-    def decimal(self):
-        self + -self / 10
-
-    def flip(self):
-        try:
-            self + 1 / -self
-
-        except ZeroDivisionError:
-            self + 0
+        self.stack.append(Fraction(other))
 
     def zero(self):
         self + 0
@@ -67,91 +33,131 @@ class Period(list):
     def eleven(self):
         self + 11
 
+    def googol(self):
+        self + 10 ** 100
+
     def intermix(self):
-        # TODO: Mix up the stack somehow
-        pass
+        shuffle(self.stack)
 
     def nine(self):
         self + 9
+
+    def river(self):
+        self + ord(self.input.pop(0))
 
     def swaps(self):
         a, b, c, d = -self, -self, -self, -self
         self + c, self + d, self + a, self + b
 
     def output(self) -> str:
-        try:
-            return chr(int(-self))
+        return str(-self)
 
-        except ValueError:
-            return ""
+    def quote(self):
+        return chr(floor(-self))
 
     def quadruple(self):
         self + ~self
         self + ~self
         self + ~self
 
+    def sharp(self):
+        self + (1 + .5 * (2 <= ~self % 7 < 3 or 6 <= ~self % 7) + -self)
+
+    def flat(self):
+        self + (-1 - .5 * (~self % 7 < 1 or 3 <= ~self % 7 < 4) + -self)
+
+    def add(self):
+        self + (-self + -self)
+
+    def subtract(self):
+        self + (-self - -self)
+
+    def negate(self):
+        self + --self
+
+    def multiply(self):
+        self + -self * -self
+
+    def decimal(self):
+        self + -self / 10
+
+    def divide(self):
+        self + -self / -self
+
+    def flip(self):
+        self + 1 / -self
+
+    def divides(self):
+        self + -self % -self
+        self.no()
+
+    def integrate(self):
+        self + (-self) ** (b := -self + 1) / b
+
+    def equal(self):
+        self + abs(-self - -self)
+
+    def less(self):
+        self + -min(-self - -self, 0)
+
+    def more(self):
+        self + min(-self - -self, 0)
+
+    def what(self):
+        index = +(not -self)
+        self + (-self, -self)[index]
+
+    def no(self):
+        self + (0 if -self else 11)
+
 
     INSTRUCTIONS = {
-        "≣": equal,
-        "«" : less,
-        "»": more,
-        "⁇": what,
-        "‼": no,
-        "𝄪": sharp,
-        "𝄫": flat,
-        "#": add,
-        "=": negate,
-        "✹": multiply,
-        ":": decimal,
-        "⫻": flip,
-        "8": zero,              # 8 ⭮ oo → 00
-        "D": discard,           # DiscarD
-        "E": eleven,            # ElEvEn
-        "I": intermix,          # IntermIx
-        "N": nine,              # NiNe
-        "S": swaps,             # SwapS
-        "T": output,            # ouTpuT
-        "U": quadruple,         # qUadrUple
+        '8': zero,          # 8 ⭮ oo → 00
+        'D': discard,       # DiscarD
+        'E': eleven,        # ElEvEn
+        'G': googol,        # GooGol
+        'I': intermix,      # IntermIx
+        'N': nine,          # NiNe
+        'R': river,         # oRdeR
+        'S': swaps,         # SwapS
+        'T': output,        # ouTpuT
+        '"': quote,         # "a"
+        'U': quadruple,     # qUadrUple
+        '𝄪': sharp,
+        '𝄫': flat,
+        '#': add,
+        '=': subtract,
+        '≡': negate,
+        '✹': multiply,
+        '⫽': divide,
+        ':': decimal,
+        '⫻': flip,
+        '∥': divides,
+        '∬': integrate,
+        '≣': equal,
+        '≪': less,
+        '≫': more,
+        '⁇': what,
+        '‼': no
     }
 
-    @staticmethod
-    def decode_int(char: str) -> int:
-        if not (match := re.match(r"0x([0-9a-f]+)\1+", code := hex(ord(char)))):
+    @classmethod
+    def decode(cls, char: str):
+        if char in cls.INSTRUCTIONS:
+            return cls.INSTRUCTIONS[char]
+
+        elif not (match := re.fullmatch(r"0x([0-9a-f]+)\1+", code := hex(ord(char)))):
             raise ValueError(f"could not find period in '{char}': {code}")
 
         else:
             return int(match[1], 16)
 
-    @classmethod
-    def validate(cls, program: str):
-        for index, char in enumerate([program, program := program + program][0]):
-            period = program.index(char, index + 1) - index
-            index %= period
+    def evaluate(self, instr):
+        if isinstance(instr, int):
+            self + instr
 
-            if len({*program[index::period]}) > 1:
-                pointer = [" "] * len(program)
-                while index < len(pointer):
-                    pointer[index] = "^" if program[index] == char else "!"
-                    index += period
+        else:
+            if out := instr(self):
+                print(end=out)
 
-                raise PeriodicityError(f"{program}...\n                  {''.join(pointer)}")
-
-    def evaluate(self, program: str):
-        self.validate(program)
-
-        length = len(program)
-        index = 0
-
-        for _ in range(10):
-            char = program[index % length]
-            if char in self.INSTRUCTIONS:
-                if out := self.INSTRUCTIONS[char](self):
-                    print(end=out)
-
-            else:
-                self + self.decode_int(char)
-
-            index += 1
-
-
-Period().evaluate("EN✹𝄫T")
+__all__ = ["Period"]
