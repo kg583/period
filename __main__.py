@@ -3,7 +3,7 @@ from instructions import *
 
 def evaluate(program: str, *, input: str = "", debug: bool = False, iterations: int = None):
     periods = {}
-    for char in {*program}:
+    for char in program:
         if program.count(char) < 2:
             program += char
 
@@ -42,5 +42,10 @@ def evaluate(program: str, *, input: str = "", debug: bool = False, iterations: 
         multiverse = future
 
 
+def run_sample(name: str, *, input: str = "", debug: bool = False, iterations: int = None):
+    with open(f"samples/{name}.period", encoding="utf8") as file:
+        evaluate(file.read(), input=input, debug=debug, iterations=iterations)
+
+
 if __name__ == "__main__":
-    evaluate('R"', debug=False, input="Test")
+    run_sample("hello_world")

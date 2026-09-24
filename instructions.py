@@ -28,7 +28,7 @@ class Period:
         self + 0
 
     def discard(self):
-        -self
+        self.stack.pop()
 
     def eleven(self):
         self + 11
@@ -41,6 +41,9 @@ class Period:
 
     def nine(self):
         self + 9
+
+    def pop(self):
+        -self
 
     def river(self):
         self + ord(self.input.pop(0))
@@ -59,6 +62,13 @@ class Period:
         self + ~self
         self + ~self
         self + ~self
+
+    def maybe(self):
+        if val := -self:
+            self + val
+
+    def no(self):
+        self + (0 if -self else 11)
 
     def sharp(self):
         self + (1 + .5 * (2 <= ~self % 7 < 3 or 6 <= ~self % 7) + -self)
@@ -98,17 +108,10 @@ class Period:
         self + abs(-self - -self)
 
     def less(self):
-        self + -min(-self - -self, 0)
+        self + -min(-self - -self, Fraction())
 
     def more(self):
-        self + min(-self - -self, 0)
-
-    def what(self):
-        index = +(not -self)
-        self + (-self, -self)[index]
-
-    def no(self):
-        self + (0 if -self else 11)
+        self + min(-self - -self, Fraction())
 
 
     INSTRUCTIONS = {
@@ -118,11 +121,14 @@ class Period:
         'G': googol,        # GooGol
         'I': intermix,      # IntermIx
         'N': nine,          # NiNe
-        'R': river,         # oRdeR
+        'P': pop,           # PoP
+        'R': river,         # RiveR
         'S': swaps,         # SwapS
         'T': output,        # ouTpuT
         '"': quote,         # "a"
         'U': quadruple,     # qUadrUple
+        '⁇': maybe,
+        '‼': no,
         '𝄪': sharp,
         '𝄫': flat,
         '#': add,
@@ -136,9 +142,7 @@ class Period:
         '∬': integrate,
         '≣': equal,
         '≪': less,
-        '≫': more,
-        '⁇': what,
-        '‼': no
+        '≫': more
     }
 
     @classmethod
