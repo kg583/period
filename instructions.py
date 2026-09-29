@@ -8,18 +8,17 @@ from random import shuffle
 
 @dataclass
 class Period:
-    input: list
-    stack: list = field(default_factory=lambda: [])
+    input: str
+    stack: list = field(default_factory=lambda: [1])
 
     def __invert__(self) -> Fraction:
         return self.stack[-1]
 
     def __neg__(self) -> Fraction:
-        self.stack.insert(0, val := self.stack.pop())
-        return val
+        return self.stack.pop()
 
     def __pos__(self) -> 'Period':
-        return Period(self.input.copy(), self.stack.copy())
+        return Period(self.input, self.stack.copy())
 
     def __add__(self, other):
         self.stack.append(Fraction(other))
@@ -28,7 +27,7 @@ class Period:
         self + 0
 
     def discard(self):
-        self.stack.pop()
+        -self
 
     def eleven(self):
         self + 11
@@ -43,14 +42,15 @@ class Period:
         self + 9
 
     def pop(self):
-        -self
+        self.stack.insert(0, -self)
 
     def river(self):
-        self + ord(self.input.pop(0))
+        self + ord(self.input[0])
+        self.input = self.input[1:] + self.input[:1]
 
     def swaps(self):
-        a, b, c, d = -self, -self, -self, -self
-        self + c, self + d, self + a, self + b
+        a, b = -self, -self
+        self + a, self + b
 
     def output(self) -> str:
         return str(-self)
@@ -59,16 +59,13 @@ class Period:
         return chr(floor(-self))
 
     def quadruple(self):
-        self + ~self
-        self + ~self
-        self + ~self
+        self + -self, self + ~self, self + ~self, self + ~self
 
     def maybe(self):
-        if val := -self:
-            self + val
+        ~self or self.discard()
 
-    def no(self):
-        self + (0 if -self else 11)
+    def unpop(self):
+        self + self.stack.pop(0)
 
     def sharp(self):
         self + (1 + .5 * (2 <= ~self % 7 < 3 or 6 <= ~self % 7) + -self)
@@ -98,8 +95,8 @@ class Period:
         self + 1 / -self
 
     def divides(self):
-        self + -self % -self
-        self.no()
+        a, b = -self, -self
+        self + (0 if b % a else 11)
 
     def integrate(self):
         self + (-self) ** (b := -self + 1) / b
@@ -111,7 +108,7 @@ class Period:
         self + -min(-self - -self, Fraction())
 
     def more(self):
-        self + min(-self - -self, Fraction())
+        self + max(-self - -self, Fraction())
 
 
     INSTRUCTIONS = {
@@ -128,7 +125,7 @@ class Period:
         '"': quote,         # "a"
         'U': quadruple,     # qUadrUple
         '⁇': maybe,
-        '‼': no,
+        '‼': unpop,
         '𝄪': sharp,
         '𝄫': flat,
         '#': add,
@@ -157,7 +154,10 @@ class Period:
             return int(match[1], 16)
 
     def evaluate(self, instr):
-        if isinstance(instr, int):
+        if instr is None:
+            pass
+
+        elif isinstance(instr, int):
             self + instr
 
         else:
