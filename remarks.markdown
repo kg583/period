@@ -111,18 +111,18 @@ The periodicity of everything to do with execution requires one to solve at leas
 
 ### Computational Complexity
 
-The computational complexity of . is a difficult matter to prove. The most natural Turing tarpit target is the [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag) (or some variant thereof), where we'll use the river to store the program as `\0` or `\1` chars and indefinitely emulate each command from it. Each period ends in `\0` by necessity, but this is trivial to work around if we have arbitrary emultation.
+The computational complexity of . is a difficult matter to prove. The most natural Turing tarpit target is the [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag) (or some variant thereof), where we'll use the river to store the program as `\0` or `\1` chars and indefinitely emulate each command from it. Each period ends in `\0` by necessity, but this is trivial to work around if we have arbitrary emulation.
 
 Indeed, we can achieve the effect of the `10` and `11` commands (`0` and `1` in CT) without too much trouble; the following snippet (which contains no repeated instructions) operates on the data string for a BCT program stored on the stack in reverse order, discarding the most recent bit of input from the river if and only if the bottom of the stack is `1`.
 ```
-R‼∬⁇8𝄪∥ª≫:P
-[_ z y ... b 1] -> [1 _ z y ... b 1] -> [1 1 _ z y ... b] -> [1/2 _ z y ... b] -> [1/2 _ z y ... b] -> [0 1/2 _ z y ... b] -> [1 1/2 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
-[_ z y ... b 0] -> [1 _ z y ... b 0] -> [0 1 _ z y ... b] -> [0 _ z y ... b]   -> [_ z y ... b]     -> [0 _ z y ... b]     -> [1 _ z y ... b]     -> [11 z y ... b]  -> [10 11 z y ... b]  -> [0 z y ... b]    -> [0 z y ... b]   -> [z y ... b 0]
+R‼∬⁇∥ª≫:P
+[_ z y ... b 1] -> [8 _ z y ... b 1] -> [1 8 _ z y ... b] -> [1/9 _ z y ... b] -> [1/9 _ z y ... b] -> [1 1/9 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
+[_ z y ... b 0] -> [8 _ z y ... b 0] -> [0 8 _ z y ... b] -> [0 _ z y ... b]   -> [_ z y ... b]     -> [1 _ z y ... b]     -> [11 z y ... b]  -> [10 11 z y ... b]  -> [0 z y ... b]    -> [0 z y ... b]   -> [z y ... b 0]
 ```
 
 Alas, the `0` command (`;` in CT) proves cumbersome. Perhaps there is some superposition chicanery that can pull it off, but I could not find it. By replacing `P` with `⁇` in the above snippet, and padding the front with two dummy operations like `ED` to make the `⁇` period work, we can achieve *nearly* the same effect, where now `10` and `11` are composite instructions which conditionally extend the data stream *and* clip off the front of it.
 
-I call this BCT variant "Weave Tag"; running `weave-tag.period` with `debug=14` and an input program of your choice to see the stack after each full period should give a sense as to why. It *might* be Turing-complete, in the same sort of way that [Grill Tag](https://esolangs.org/wiki/Grill_Tag) is, but a proof would be too great for the margins of this contest's length to contain. It's cute, though, whatever it is; run-length encoding the stack shows it also has a sort-of string rewriting flavor.
+I call this BCT variant "Weave Tag"; running `weave-tag.period` with `debug=13` and an input program of your choice to see the stack after each full period should give a sense as to why. It *might* be Turing-complete, in the same sort of way that [Grill Tag](https://esolangs.org/wiki/Grill_Tag) is, but a proof would be too great for the margins of this contest's length to contain. It's cute, though, whatever it is; run-length encoding the stack shows it also has a sort-of string rewriting flavor.
 
 However, it turns out our snippet is nearly all the way to another tarpit: [Echo Tag](https://esolangs.org/wiki/Echo_Tag). Replacing `P` with `D`, we obtain complete emulation of 1-Echo Tag programs (stored again in the river as `\0` or `\1` chars). However, 1-Echo Tags can't actually do anything (the data string never grows!), so we need to pivot slightly. To emulate *n*-Echo Tags, we'll keep the snippet as-is and instead duplicate each character in the river *n* times. But now we've lost the unconditional dequeue from the data string, and can't easily insert it due to periodicity...
 
