@@ -8,4 +8,19 @@ PERIODIC_CHARS = "".join(chr(c)
                          and chr(c) not in Period.INSTRUCTIONS
                          ).encode("utf8", "replace").decode().replace("?", "")
 
-print(PERIODIC_CHARS)
+
+def get_periods(program: str) -> dict:
+    periods = {}
+    for char in program:
+        if program.count(char) < 2:
+            program += char
+
+        start = program.index(char)
+        period = program.index(char, start + 1) % (len(program) + 1) - start
+        periods[char] = (Period.decode(char), start, period)
+
+        if char in program[start::period].lstrip(char):
+            raise ValueError(
+                f"char '{char}' does not appear periodically on a prefix of [{start}::{period}]: {program[start::period]}")
+
+    return periods

@@ -19,7 +19,7 @@ Programs are infinite, eventually periodic sequences of overlapping instructions
 
 Overlapping periods are permitted and lead to program superposition (see below). Future appearances of a character *must* follow its established period *exactly* for some number of repetitions, without holes or gaps.
 
-Note that it is possible for positions in the full period of a program to contain no instruction after the elaboration described above; these are simply no-ops (see `polygraph.period`).
+Note that it is possible for positions in the full period of a program to contain no instruction after the elaboration described above; these are simply no-ops.
 
 Some examples:
 ```
@@ -70,20 +70,20 @@ Stacks are completely independent across timelines. At program start, the stack 
 
 ### Instructions
 
-Instructions operate on the top of the stack `[a b c ... ]`, collecting and discarding however many elements their action requires once before computation. All numbers beside `0` are truthy.
+Instructions operate on the top of the stack `[a b c ... ]`, collecting and discarding however many elements their action requires once before computation.
 
 | __Instruction__    | __Action__                      | __Instruction__     | __Action__                             |
 |--------------------|---------------------------------|---------------------|----------------------------------------|
 | `8` (zero)         | Push `0`                        | `𝄪` (double sharp) | Push `a` incremented by two semitones* |
-| `D` (DiscarD)      | Discard                         | `𝄫` (double flat)  | Push `a` decremented by two semitones* |
-| `E` (ElEvEn)       | Push `11`                       | `#` (add)           | Push `a + b`                           |
-| `G` (GooGol)       | Push `10 ** 100`                | `=` (subtract)      | Push `a - b`                           |
-| `I` (IntermIx)     | Randomly shuffle the stack      | `≡` (negate)        | Push `-a`                              |
+| `C` (perChanCe)    | Peek; if `11`, pop              | `𝄫` (double flat)  | Push `a` decremented by two semitones* |
+| `D` (DiscarD)      | Discard                         | `#` (add)           | Push `a + b`                           |
+| `E` (ElEvEn)       | Push `11`                       | `=` (subtract)      | Push `a - b`                           |
+| `G` (GooGol)       | Push `10 ** 100`                | `≡` (negate)        | Push `-a`                              |
 | `N` (NiNe)         | Push `9`                        | `✹` (multiply)      | Push `a * b`                           |
 | `P` (PoP)          | Pop                             | `⫽` (divide)        | Push `a / b`                           |
 | `R` (RiveR)        | Push a character from the river | `:` (decimal)       | Push `a / 10`                          |
 | `S` (SwapS)        | Push `a`; push `b`              | `⫻` (flip)          | Push `1 / a`                           |
-| `T` (ouTpuT)       | Print `a`                       | `∥` (divides)       | Push `b % a ? 0 : 11`                  |
+| `T` (ouTpuT)       | Print `a`                       | `∥` (divides)       | Push `11` if `b % a == 0`, else `0`    |
 | `"` (double quote) | Print `chr(floor(a))`           | `∬` (integrate)     | Push `(a ** (b + 1)) / (b + 1)`        |
 | `U` (qUadrUple)    | Push `a` four times             | `≣` (equal)         | Push `abs(a - b)`                      |
 | `⁇` (maybe)        | Peek; if `0`, discard           | `≪` (less than)     | Push `max(b - a, 0)`                   | 
@@ -102,28 +102,38 @@ The input stream, called the *river*, repeats indefinitely, with a null byte bet
 
 The periodicity of everything to do with execution requires one to solve at least one of the following problems when attempting to write a program in .:
 - Carefully complete some finite execution within a single full period and then crash (see `hello_world.period`).
-  - This often involves "dummy operations" to pad certain key operations onto a usable period.
-- Arrange commands to line up across multiple periods, and then maybe crash (see `echo.period`).
+  - This often involves "dummy operations" to pad certain key instructions onto a usable period.
+- Arrange instructions to line up across multiple periods, and then maybe crash (see `echo.period`).
   - Initialization is extremely challenging in this case; the nonemptiness of the initial stack is a small crutch to enable any nontrivial progress in this department.
 - Invoke superposition to achieve conditional execution (really hard).
-  - Superposition is, generally, more of an obstacle to program writing than an execution tool (which is partly the point), but I would love to be proven wrong!
+  - Superposition seems to make itself useful mostly as a funny coincidence when golfing (see `polygraph.period` for an exemplary near-miss truth machine).
+  - Generally, though, superposition is more of an obstacle to program writing than an execution tool (which is partly the point), but I would love to be proven wrong!
 - Get really lucky.
+
+If you so choose to subject yourself to the torture of attempting to write . by hand, there are some aids in `util.py`.
 
 ### Computational Complexity
 
-The computational complexity of . is a difficult matter to prove. The most natural Turing tarpit target is the [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag) (or some variant thereof), where we'll use the river to store the program as `\0` or `\1` chars and indefinitely emulate each command from it. Each period ends in `\0` by necessity, but this is trivial to work around if we have arbitrary emulation.
+We'll demonstrate the Turing completeness of . by simulating an [Echo Tag](https://esolangs.org/wiki/Echo_Tag) stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[1 ... ]`, in analogy to the argument given in Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
 
-Indeed, we can achieve the effect of the `10` and `11` commands (`0` and `1` in CT) without too much trouble; the following snippet (which contains no repeated instructions) operates on the data string for a BCT program stored on the stack in reverse order, discarding the most recent bit of input from the river if and only if the bottom of the stack is `1`.
+A single loop of execution enqueues the next production if and only if the head of the data queue is `\1`, then dequeues the head bit. The following snippet performs the enqueueing step one bit a time, where the queue is stored on the stack backwards:
 ```
-R‼∬⁇∥ª≫:P
-[_ z y ... b 1] -> [8 _ z y ... b 1] -> [1 8 _ z y ... b] -> [1/9 _ z y ... b] -> [1/9 _ z y ... b] -> [1 1/9 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
-[_ z y ... b 0] -> [8 _ z y ... b 0] -> [0 8 _ z y ... b] -> [0 _ z y ... b]   -> [_ z y ... b]     -> [1 _ z y ... b]     -> [11 z y ... b]  -> [10 11 z y ... b]  -> [0 z y ... b]    -> [0 z y ... b]   -> [z y ... b 0]
+RS‼∬⁇∥ª≫:P
+[8 z y ... b 1] -> [_ 8 z y ... b 1] -> [8 _ z y ... b 1] -> [1 8 _ z y ... b] -> [1/9 _ z y ... b] -> [1/9 _ z y ... b] -> [1 1/9 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
+[8 z y ... b 0] -> [_ 8 z y ... b 0] -> [8 _ z y ... b 0] -> [0 8 _ z y ... b] -> [0 _ z y ... b]   -> [_ z y ... b]     -> [1 _ z y ... b]     -> [11 z y ... b]  -> [10 11 z y ... b]  -> [0 z y ... b]    -> [0 z y ... b]   -> [z y ... b 0]
 ```
+From here, we could append another copy of this snippet, but with a `DiscarD` instead of a `PoP`, and duplicate the entire thing to specify complete, periodic 2-Echo Tag implementation (a slight golf of which appears in `2-echo-tag.period`). Unfortunately, 2-Echo Tags are not yet proven Turing complete (though they probably are; see [TPIMI](https://esolangs.org/wiki/The_Program_Is_Mostly_Ignored)).
 
-Alas, the `0` command (`;` in CT) proves cumbersome. Perhaps there is some superposition chicanery that can pull it off, but I could not find it. By replacing `P` with `⁇` in the above snippet, and padding the front with two dummy operations like `ED` to make the `⁇` period work, we can achieve *nearly* the same effect, where now `10` and `11` are composite instructions which conditionally extend the data stream *and* clip off the front of it.
+The smallest *n* for which Turing completeness *is* known is *n* = 68, arising from a small universal Turing machine, [UT19](https://esolangs.org/wiki/UT19). We can break through to such large *n* by instead joining our first snippet with:
+```
+NRC‼✹⁇E#3=⫻D
+[9 z y ... b a] -> [11 9 z y ... b a] -> [9 z y ... b a 11] -> [11 9 z y ... b a] -> [99 z y ... b a] -> [99 z y ... b a] -> [11 99 z y ... b a] -> [110 z y ... b a] -> [3 110 z y ... b a] -> [-107 z y ... b a] -> [-1/107 z y ... b a] -> [z y ... b a]
+[9 z y ... b a] -> [0 9 z y ... b a]  -> [0 9 z y ... b a]  -> [a 0 9 z y ... b]  -> [0 9 z y ... b]  -> [9 z y ... b]    -> [11 9 z y ... b]    -> [20 z y ... b]    -> [3 20 z y ... b]    -> [-17 z y ... b]    -> [-1/17 z y ... b]    -> [z y ... b]
+```
+This will dequeue the head bit if the next character from the river is `\0`, and do nothing if it's `\v`. It also aligns with our first snippet at key operations, thus preserving the periodicity of the whole program. The requisite program encoding is now clear: after each of the *n* bits of a production, we put a `\v`, except at the very end, where we put a `\0` (which is handy, since a period of the river ends in `\0` by default!).
 
-I call this BCT variant "Weave Tag"; running `weave-tag.period` with `debug=13` and an input program of your choice to see the stack after each full period should give a sense as to why. It *might* be Turing-complete, in the same sort of way that [Grill Tag](https://esolangs.org/wiki/Grill_Tag) is, but a proof would be too great for the margins of this contest's length to contain. It's cute, though, whatever it is; run-length encoding the stack shows it also has a sort-of string rewriting flavor.
+Encoding UT19 first into 68-Echo Tag productions, and then into our interwoven `\v` format, we achieve Turing completeness. Actually writing this down is left as an exercise for the reader, but the simulator can be found in `n-echo-tag.period` (as the simulator itself does not specify *n*; the encoding does).
 
-However, it turns out our snippet is nearly all the way to another tarpit: [Echo Tag](https://esolangs.org/wiki/Echo_Tag). Replacing `P` with `D`, we obtain complete emulation of 1-Echo Tag programs (stored again in the river as `\0` or `\1` chars). However, 1-Echo Tags can't actually do anything (the data string never grows!), so we need to pivot slightly. To emulate *n*-Echo Tags, we'll keep the snippet as-is and instead duplicate each character in the river *n* times. But now we've lost the unconditional dequeue from the data string, and can't easily insert it due to periodicity...
+An interesting dead-end along the way is recorded in `weave-tag.period`, which simulates a variation on [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag). It's one of the simplest programs I've found that is clearly a) not plainly periodic, 2) doing many seemingly arbitrary things, and d) not exploding, and I have no idea if it's Turing complete. The name and behavior are reminiscent of [Grill Tag](https://esolangs.org/wiki/Grill_Tag), which *is* known to be Turing complete.
 
-...unless *n* = 2, wherein we can just alternate between popping and discarding. Unfortunately, 2-Echo Tags are not yet proven Turing complete (though they probably are; see [TPIMI](https://esolangs.org/wiki/The_Program_Is_Mostly_Ignored)). The smallest *n* for which Turing completeness *is* known is *n* = 68, arising from a [small universal Turing machine](https://esolangs.org/wiki/UT19). Encoding the machine into the format required for our system of emulating 68-Echo Tags (if we could pull off the discarding) is left as an exercise for the reader.
+None of the programs mentioned in this section actually output anything, so if you want to peek at the stack after each loop to see what's actually going on, run them with the `debug=m` flag (where the length of the program is `2m`).

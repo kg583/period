@@ -3,7 +3,6 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 from math import floor
-from random import shuffle
 
 
 @dataclass
@@ -26,6 +25,9 @@ class Period:
     def zero(self):
         self + 0
 
+    def perchance(self):
+        if ~self == 11: self.pop()
+
     def discard(self):
         -self
 
@@ -34,9 +36,6 @@ class Period:
 
     def googol(self):
         self + 10 ** 100
-
-    def intermix(self):
-        shuffle(self.stack)
 
     def nine(self):
         self + 9
@@ -113,10 +112,10 @@ class Period:
 
     INSTRUCTIONS = {
         '8': zero,          # 8 ⭮ oo → 00
+        'C': perchance,     # perChanCe
         'D': discard,       # DiscarD
         'E': eleven,        # ElEvEn
         'G': googol,        # GooGol
-        'I': intermix,      # IntermIx
         'N': nine,          # NiNe
         'P': pop,           # PoP
         'R': river,         # RiveR

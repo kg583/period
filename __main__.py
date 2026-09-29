@@ -1,21 +1,10 @@
-from instructions import *
+from util import *
 
 
 def evaluate(program: str, *, input: str = "", debug: int = 0, iterations: int = None):
-    periods = {}
-    for char in program:
-        if program.count(char) < 2:
-            program += char
-
-        start = program.index(char)
-        period = program.index(char, start + 1) % (len(program) + 1) - start
-        periods[char] = (Period.decode(char), start, period)
-
-        if char in program[start::period].lstrip(char):
-            raise ValueError(f"char '{char}' does not appear periodically on a prefix of [{start}::{period}]: {program[start::period]}")
-
     index = 0
     multiverse = [Period(input + "\x00")]
+    periods = get_periods(program)
 
     while 0 < len(multiverse) <= 9_192_631_770 and (iterations is None or index < iterations):
         instrs = [instr for instr, start, period in periods.values() if index >= start and (index - start) % period == 0] or [None]
