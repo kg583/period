@@ -8,7 +8,7 @@ from math import floor
 @dataclass
 class Period:
     input: str
-    stack: list = field(default_factory=lambda: [1])
+    stack: list = field(default_factory=lambda: [11])
 
     def __invert__(self) -> Fraction:
         return self.stack[-1]

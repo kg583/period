@@ -13,9 +13,9 @@ This submission to the 2026 Obfuscated Programming Language Design Contest was d
 
 ### Running .
 
-Navigate to the `period` directory and run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_count>`; `--help` explains more of what each of those options mean. You can also use `python3 period ...` with the same options, executed one directory level up.
+Navigate to the `period` directory and run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_count>`; `--help` explains more of what each of those options mean, with default values corresponding to normal . execution with no input.
 
-Feel free to mess with .'s code by importing `instructions` and/or `util` into your own Python scripts. Tested with Python 3.10-3.12 (should work with whatever ships with Ubuntu past 22.04).
+Feel free to mess with .'s code by importing `instructions` and/or `util` into your own Python scripts. Tested with Python 3.10-3.12 (Ubuntu 24.04 ships 3.12 by default).
 
 ### Programs
 
@@ -63,13 +63,13 @@ To standardize the consequences of runaway multiversal explosion, which could va
 
 ### Stacks
 
-All stack elements are real numbers with eventually periodic decimal expansion. The stack itself is periodic, with four operations to manipulate it.
+All stack elements are [real numbers with eventually periodic decimal expansion](https://en.wikipedia.org/wiki/Rational_number). The stack itself is periodic, with four operations to manipulate it.
 - Push: Put a value at the top, increasing the period
 - Pop: Put the topmost value at the bottom, cycling the period
 - Unpop: Put the bottommost value at the top, cycling the period in the other direction
 - Discard: Remove the topmost value, decreasing the period
 
-In this way, repeatedly popping from a stack will yield the starting stack contents in a loop. It also makes the stack kinda look like a queue. Popping, unpopping, or discarding from the empty stack is a runtime error.
+In this way, repeatedly popping from a stack will yield the starting stack contents in a loop. It also makes the stack kinda look like a queue if you squint. Popping, unpopping, or discarding from the empty stack is a runtime error.
 
 A sample stack evolution, with `...` denoting the apparent period:
 1. `Push x to [] = [x x ...]`
@@ -78,7 +78,7 @@ A sample stack evolution, with `...` denoting the apparent period:
 4. `Unpop from [x, y] = [y x y x ...]`
 5. `Discard from [y, x] = [x x ...]`
 
-Stacks are completely independent across timelines. At program start, the stack is `[1 ... ]`.
+Stacks are completely independent across timelines. At program start, the stack is `[11 ... ]`.
 
 ### Instructions
 
@@ -128,21 +128,22 @@ If you so choose to subject yourself to the torture of attempting to write . by 
 ### Computational Complexity
 
 
-We'll demonstrate the Turing completeness of . by simulating [Echo Tag](https://esolangs.org/wiki/Echo_Tag) programs stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[1 ... ]`, justified by an argument analogous to Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
+We'll demonstrate the Turing completeness of . by simulating [Echo Tag](https://esolangs.org/wiki/Echo_Tag) programs stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[11 ... ]`, justified by an argument analogous to Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
 
 A single loop of execution enqueues the next production if and only if the head of the data queue is `\1`, then dequeues the head bit. The following snippet performs the enqueueing step one bit (denoted `_`) a time, where the queue is stored on the stack backwards:
 ```
 RS‼∬⁇∥ª≫:P
-[8 z y ... b 1] -> [_ 8 z y ... b 1] -> [8 _ z y ... b 1] -> [1 8 _ z y ... b] -> [1/9 _ z y ... b] -> [1/9 _ z y ... b] -> [1 1/9 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
-[8 z y ... b 0] -> [_ 8 z y ... b 0] -> [8 _ z y ... b 0] -> [0 8 _ z y ... b] -> [0 _ z y ... b]   -> [_ z y ... b]     -> [1 _ z y ... b]     -> [11 z y ... b]  -> [10 11 z y ... b]  -> [0 z y ... b]    -> [0 z y ... b]   -> [z y ... b 0]
+[8 z y ... b 0]  -> [_ 8 z y ... b 0]  -> [8 _ z y ... b 0]  -> [0 8 _ z y ... b]  -> [0 _ z y ... b]            -> [_ z y ... b]              -> [1 _ z y ... b]              -> [11 z y ... b]  -> [10 11 z y ... b]  -> [0 z y ... b]    -> [0 z y ... b]   -> [z y ... b 0]
+[8 z y ... b 1]  -> [_ 8 z y ... b 1]  -> [8 _ z y ... b 1]  -> [1 8 _ z y ... b]  -> [1/9 _ z y ... b]          -> [1/9 _ z y ... b]          -> [1 1/9 _ z y ... b]          -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
+[8 z y ... b 11] -> [_ 8 z y ... b 11] -> [8 _ z y ... b 11] -> [11 8 _ z y ... b] -> [2357947691/9 _ z y ... b] -> [2357947691/9 _ z y ... b] -> [1 2357947691/9 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
 ```
-From here, we could append another copy of this snippet, but with a `DiscarD` instead of a `PoP`, and duplicate the entire thing to specify complete, periodic 2-Echo Tag implementation (a slight golf of which appears in `2-echo-tag.period`). Unfortunately, 2-Echo Tags are not yet proven Turing complete (though they probably are; see [TPIMI](https://esolangs.org/wiki/The_Program_Is_Mostly_Ignored)).
+The case of `11` handles the initial data queue. From here, we could append another copy of this snippet, but with a `DiscarD` instead of a `PoP`, and duplicate the entire thing to specify a complete and periodic 2-Echo Tag implementation (a slight golf of which appears in `2-echo-tag.period`). Unfortunately, 2-Echo Tags are not yet proven Turing complete (though they probably are; see [TPIMI](https://esolangs.org/wiki/The_Program_Is_Mostly_Ignored)).
 
 The smallest *n* for which Turing completeness *is* known is *n* = 68, arising from a small universal Turing machine, [UT19](https://esolangs.org/wiki/UT19). We can break through to such large *n* by instead joining our first snippet with:
 ```
 NRC‼✹⁇E#3=⫻D
-[9 z y ... b a] -> [11 9 z y ... b a] -> [9 z y ... b a 11] -> [11 9 z y ... b a] -> [99 z y ... b a] -> [99 z y ... b a] -> [11 99 z y ... b a] -> [110 z y ... b a] -> [3 110 z y ... b a] -> [-107 z y ... b a] -> [-1/107 z y ... b a] -> [z y ... b a]
 [9 z y ... b a] -> [0 9 z y ... b a]  -> [0 9 z y ... b a]  -> [a 0 9 z y ... b]  -> [0 9 z y ... b]  -> [9 z y ... b]    -> [11 9 z y ... b]    -> [20 z y ... b]    -> [3 20 z y ... b]    -> [-17 z y ... b]    -> [-1/17 z y ... b]    -> [z y ... b]
+[9 z y ... b a] -> [11 9 z y ... b a] -> [9 z y ... b a 11] -> [11 9 z y ... b a] -> [99 z y ... b a] -> [99 z y ... b a] -> [11 99 z y ... b a] -> [110 z y ... b a] -> [3 110 z y ... b a] -> [-107 z y ... b a] -> [-1/107 z y ... b a] -> [z y ... b a]
 ```
 This will dequeue the head bit if the next character from the river is `\0`, and do nothing if it's `\v`. It also aligns with our first snippet at key operations, thus preserving the periodicity of the whole program. The requisite program encoding is now clear: after each of the *n* bits of a production, we put a `\v`, except at the very end, where we put a `\0` (which is handy, since a period of the river ends in `\0` by default!).
 
@@ -152,4 +153,4 @@ An interesting dead-end along the way is recorded in `weave-tag.period`, which s
 
 None of the programs mentioned in this section actually output anything, so if you want to peek at the stack after each loop to see what's actually going on and confirm that the bits are indeed being fiddled, run them with the `-d m` flag (where the length of the program is `2m`).
 
-These systems of computation seem to best suit .'s strengths and, more importantly, weaknesses, but I could only implement and explore so much in the contest time allotted. Perhaps even greater computational heresy lies on the horizon.
+These systems of computation seem to best suit .'s strengths and, more importantly, weaknesses, though I could only implement and explore so much in the contest time allotted. Perhaps even greater computational heresy lies on the horizon, but I've enjoyed devising this smattering already, and I hope you've enjoyed reading about it too.
