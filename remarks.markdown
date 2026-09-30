@@ -13,13 +13,13 @@ This submission to the 2026 Obfuscated Programming Language Design Contest was d
 
 ### Running .
 
-Navigate to the `period` directory and run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_cnt>`; `--help` explains more of what each of those options mean. You can also use `python3 period ...` with the same options, one directory level up.
+Navigate to the `period` directory and run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_count>`; `--help` explains more of what each of those options mean. You can also use `python3 period ...` with the same options, executed one directory level up.
 
 Feel free to mess with .'s code by importing `instructions` and/or `util` into your own Python scripts. Tested with Python 3.10-3.12 (should work with whatever ships with Ubuntu past 22.04).
 
 ### Programs
 
-Programs are infinite, eventually periodic sequences of overlapping instructions represented by single Unicode characters. Execution proceeds in discrete timesteps, represented below going from left to right indefinitely. Such infinite programs are specified finitely in *comPact Periodic Program* notation (PPP), whose parsing proceeds as follows:
+Programs in . are infinite, eventually periodic sequences of overlapping instructions represented by single Unicode characters. Execution proceeds in discrete timesteps, represented below going from left to right indefinitely. Such infinite programs are specified finitely in *comPact Periodic Program* notation (PPP), whose parsing proceeds as follows:
 
 1. Characters which appear only once are appended to the end in the order they appear.
 2. Each character's first appearance determines its starting position, and the span until its second appearance sets its period. 
@@ -31,28 +31,35 @@ Some examples:
 ABC => ABCABC => A  A  A  A   ...
                   B  B  B  B
                    C  C  C  C
-            
+
 ABACABA => A A A A A A A A  ...
             B   B   B   B
               C   C   C   C
-            
+
 AABCDCBD => AAAAAAAAAAAAAA    ...
               B   B   B   B
                C C C C C C C
                 D  D  D  D  D
-                
+
 AABCDCDBDB => invalid (B is not periodic)
 AABCDCDBDC => invalid (C is not exactly periodic)
-            
+
 FALAFEL => FALAFELE => F   F   F   F    ...
                         A A A A A A A
                          L   L   L   L
                           E E E E E E
+
+PERHAPS => PERHAPSERHAS => P    P    P    P    P   ...
+                            E     E     E     E
+                             R     R     R     R
+                              H     H     H     H
+                               A     A     A     A
+                                 S    S    S    S
 ```
 
 Multiple characters appearing at the same timestep are in superposition and cause program execution to branch into separate timelines for each character. Each timeline proceeds independently until crashing, with the program terminating completely only when all timelines have ended.
 
-To standardize the consequences of runaway multiversal explosion, which could vary greatly between machines and implementations, the entire program will crash in the event more than 9,192,631,770 timelines concurrently exist. Execution order of branches themselves is, meanwhile, *not* standardized and should not be relied upon.
+To standardize the consequences of runaway multiversal explosion, which could vary greatly between machines and implementations, the entire program will crash in the event more than 9,192,631,770 timelines concurrently exist. Execution order of branches on the same timestep is, meanwhile, *not* standardized and should not be relied upon.
 
 ### Stacks
 
@@ -143,4 +150,6 @@ Encoding UT19 first into 68-Echo Tag productions, and then into our interwoven `
 
 An interesting dead-end along the way is recorded in `weave-tag.period`, which simulates a variation on [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag) made only of commands `10110` and `11110`. It's one of the simplest programs I've found that is clearly a) not plainly periodic, 2) doing many seemingly arbitrary things, and d) not exploding, and I have no idea if it's Turing complete. The name and behavior are reminiscent of [Grill Tag](https://esolangs.org/wiki/Grill_Tag), which *is* known to be Turing complete, so maybe?
 
-None of the programs mentioned in this section actually output anything, so if you want to peek at the stack after each loop to see what's actually going on, run them with the `-d m` flag (where the length of the program is `2m`).
+None of the programs mentioned in this section actually output anything, so if you want to peek at the stack after each loop to see what's actually going on and confirm that the bits are indeed being fiddled, run them with the `-d m` flag (where the length of the program is `2m`).
+
+These systems of computation seem to best suit .'s strengths and, more importantly, weaknesses, but I could only implement and explore so much in the contest time allotted. Perhaps even greater computational heresy lies on the horizon.

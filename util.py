@@ -27,7 +27,7 @@ def get_periods(program: str) -> dict:
 
 def evaluate(program: str, *, input: str = "", debug: int = 0, loop: int = 0):
     index = 0
-    multiverse = [Period(input + "\x00")]
+    multiverse = [Period(input + "\0")]
     periods = get_periods(program)
 
     while 0 < len(multiverse) <= 9_192_631_770 and (not loop or index < loop):
