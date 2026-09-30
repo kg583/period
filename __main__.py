@@ -3,7 +3,7 @@ from util import *
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(prog=".",
+    cli = argparse.ArgumentParser(prog="period",
                                   description=". CLI")
 
     cli.add_argument("filename", help=". file to run")

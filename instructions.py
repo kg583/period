@@ -54,11 +54,11 @@ class Period:
     def output(self) -> str:
         return str(-self)
 
-    def quote(self):
-        return chr(floor(-self))
-
     def quadruple(self):
         self + -self, self + ~self, self + ~self, self + ~self
+
+    def quote(self):
+        return chr(floor(-self))
 
     def maybe(self):
         ~self or self.discard()
@@ -121,8 +121,8 @@ class Period:
         'R': river,         # RiveR
         'S': swaps,         # SwapS
         'T': output,        # ouTpuT
-        '"': quote,         # "a"
         'U': quadruple,     # qUadrUple
+        '"': quote,
         '⁇': maybe,
         '‼': unpop,
         '𝄪': sharp,

@@ -3,16 +3,17 @@
 "." (rendered as "period" in situations where its actual name would be inconvenient, ambiguous, or disallowed) is an obfuscated language all about periodicity.
 - **Programs?** Periodic by construction.
 - **Instructions?** Named with (somewhat) periodic mnemonics.
+- **Literals?** Extracted from characters with periodic codepoints.
 - **Stacks?** Believe it or not, also periodic.
 
-This submission was designed with three goals in mind:
+This submission to the 2026 Obfuscated Programming Language Design Contest was designed with three goals in mind:
 1. Lots of jokes to do with periodicity
-2. Code that is nearly impossible to read *and* write
+2. Code that is nearly impossible to read *and* to write
 3. A language that is nonetheless computationally interesting
 
 ### Running .
 
-Navigate to the `period` directory and run programs from the command-line as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_cnt>`; `--help` explains more of what each of those options mean. You can also use `python3 period ...` with the same options, one directory level up.
+Navigate to the `period` directory and run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_cnt>`; `--help` explains more of what each of those options mean. You can also use `python3 period ...` with the same options, one directory level up.
 
 Feel free to mess with .'s code by importing `instructions` and/or `util` into your own Python scripts. Tested with Python 3.10-3.12 (should work with whatever ships with Ubuntu past 22.04).
 
@@ -23,9 +24,7 @@ Programs are infinite, eventually periodic sequences of overlapping instructions
 1. Characters which appear only once are appended to the end in the order they appear.
 2. Each character's first appearance determines its starting position, and the span until its second appearance sets its period. 
 
-Overlapping periods are permitted and lead to program superposition (see below). Future appearances of a character *must* follow its established period *exactly* for some number of repetitions, without holes or gaps.
-
-Note that it is possible for positions in the full period of a program to contain no instruction after the elaboration described above; these are simply no-ops. There are no comments or explicit no-ops.
+Overlapping periods are permitted and lead to program superposition (see below). Future appearances of a character *must* follow its established period *exactly* for some number of repetitions, without holes or gaps. Note that it is possible for positions in the full period of a program to contain no instruction after the elaboration described above; these are simply no-ops. There are no comments or explicit no-ops.
 
 Some examples:
 ```
@@ -63,7 +62,7 @@ All stack elements are real numbers with eventually periodic decimal expansion. 
 - Unpop: Put the bottommost value at the top, cycling the period in the other direction
 - Discard: Remove the topmost value, decreasing the period
 
-In this way, repeatedly popping from a stack will yield the starting stack contents in a loop. Popping, unpopping, or discarding from the empty stack is a runtime error.
+In this way, repeatedly popping from a stack will yield the starting stack contents in a loop. It also makes the stack kinda look like a queue. Popping, unpopping, or discarding from the empty stack is a runtime error.
 
 A sample stack evolution, with `...` denoting the apparent period:
 1. `Push x to [] = [x x ...]`
@@ -90,15 +89,15 @@ Instructions operate on the top of the stack `[a b c ... ]`, collecting and disc
 | `R` (RiveR)        | Push a character from the river | `:` (decimal)       | Push `a / 10`                          |
 | `S` (SwapS)        | Push `a`; push `b`              | `⫻` (flip)          | Push `1 / a`                           |
 | `T` (ouTpuT)       | Print `a`                       | `∥` (divides)       | Push `11` if `b % a == 0`, else `0`    |
-| `"` (double quote) | Print `chr(floor(a))`           | `∬` (integrate)     | Push `(a ** (b + 1)) / (b + 1)`        |
-| `U` (qUadrUple)    | Push `a` four times             | `≣` (equal)         | Push `abs(a - b)`                      |
+| `U` (qUadrUple)    | Push `a` four times             | `∬` (integrate)     | Push `(a ** (b + 1)) / (b + 1)`        |
+| `"` (double quote) | Print `chr(floor(a))`           | `≣` (equal)         | Push `abs(a - b)`                      |
 | `⁇` (maybe)        | Peek; if `0`, discard           | `≪` (less than)     | Push `max(b - a, 0)`                   | 
 | `‼` (unpop)        | Unpop                           | `≫` (greater than)  | Push `max(a - b, 0)`                   |
 *The integers are the notes of the C major scale, with middle C at `0`
 
-Any character appearing in a program not in the above table is a character literal. At compile time, its Unicode codepoint value is represented in hexadecimal. The (longest) period in its representation is interpreted as a decimal number; the character literal is then an instruction to push this value to the stack. If there is no repeated period, an error is raised at compile time. Characters from the input stream are, meanwhile, pushed without this decoding step.
+Any character appearing in a program not in the above table is a character literal. At compile time, its Unicode codepoint value is represented in hexadecimal. The (longest) period in its representation is extracted as an integer; the character literal is then an instruction to push this value to the stack. For example, `'3'` is codepoint `0x33`, so its repeated period `3` is pushed to the stack. If there is no repeated period, an error is raised at compile time. Characters from the input stream are, meanwhile, pushed without this decoding step.
 
-Runtime errors occur in the situations you'd expect (e.g. dividing by zero, printing an illegal character, exhausting input, etc.).
+Runtime errors occur in the situations you'd expect (e.g. dividing by zero, printing an illegal character, exhausting input, etc.). These are the only way to terminate execution.
 
 ### Input
 
@@ -111,6 +110,7 @@ The periodicity of everything to do with execution requires one to solve at leas
   - This often involves "dummy operations" to pad certain key instructions onto a usable period.
 - Arrange instructions to line up across multiple periods, and then maybe crash (see `echo.period`).
   - Initialization is extremely challenging in this case; the nonemptiness of the initial stack is a small crutch to enable any nontrivial progress in this department.
+  - Single, finite loops can meanwhile be attacked using `𝄪` and `𝄫`; multiple loops in series requires some serious superposition shenanigans.
 - Invoke superposition to achieve conditional execution (really hard).
   - Superposition seems to make itself useful mostly as a funny coincidence when golfing (see `polygraph.period` for an exemplary near-miss truth machine).
   - Generally, though, superposition is more of an obstacle to program writing than an execution tool (which is partly the point), but I would love to be proven wrong!
@@ -121,9 +121,9 @@ If you so choose to subject yourself to the torture of attempting to write . by 
 ### Computational Complexity
 
 
-We'll demonstrate the Turing completeness of . by simulating [Echo Tag](https://esolangs.org/wiki/Echo_Tag) stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[1 ... ]`, in analogy to the argument given in Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
+We'll demonstrate the Turing completeness of . by simulating [Echo Tag](https://esolangs.org/wiki/Echo_Tag) programs stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[1 ... ]`, justified by an argument analogous to Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
 
-A single loop of execution enqueues the next production if and only if the head of the data queue is `\1`, then dequeues the head bit. The following snippet performs the enqueueing step one bit a time, where the queue is stored on the stack backwards:
+A single loop of execution enqueues the next production if and only if the head of the data queue is `\1`, then dequeues the head bit. The following snippet performs the enqueueing step one bit (denoted `_`) a time, where the queue is stored on the stack backwards:
 ```
 RS‼∬⁇∥ª≫:P
 [8 z y ... b 1] -> [_ 8 z y ... b 1] -> [8 _ z y ... b 1] -> [1 8 _ z y ... b] -> [1/9 _ z y ... b] -> [1/9 _ z y ... b] -> [1 1/9 _ z y ... b] -> [0 _ z y ... b] -> [10 0 _ z y ... b] -> [10 _ z y ... b] -> [1 _ z y ... b] -> [_ z y ... b 1]
@@ -141,6 +141,6 @@ This will dequeue the head bit if the next character from the river is `\0`, and
 
 Encoding UT19 first into 68-Echo Tag productions, and then into our interwoven `\v` format, we achieve Turing completeness. Actually writing this down is left as an exercise for the reader, but the simulator can be found in `n-echo-tag.period` (as the simulator itself does not specify *n*; the encoding does).
 
-An interesting dead-end along the way is recorded in `weave-tag.period`, which simulates a variation on [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag). It's one of the simplest programs I've found that is clearly a) not plainly periodic, 2) doing many seemingly arbitrary things, and d) not exploding, and I have no idea if it's Turing complete. The name and behavior are reminiscent of [Grill Tag](https://esolangs.org/wiki/Grill_Tag), which *is* known to be Turing complete.
+An interesting dead-end along the way is recorded in `weave-tag.period`, which simulates a variation on [Bitwise Cyclic Tag](https://esolangs.org/wiki/Bitwise_Cyclic_Tag) made only of commands `10110` and `11110`. It's one of the simplest programs I've found that is clearly a) not plainly periodic, 2) doing many seemingly arbitrary things, and d) not exploding, and I have no idea if it's Turing complete. The name and behavior are reminiscent of [Grill Tag](https://esolangs.org/wiki/Grill_Tag), which *is* known to be Turing complete, so maybe?
 
-None of the programs mentioned in this section actually output anything, so if you want to peek at the stack after each loop to see what's actually going on, run them with the `debug=m` flag (where the length of the program is `2m`).
+None of the programs mentioned in this section actually output anything, so if you want to peek at the stack after each loop to see what's actually going on, run them with the `-d m` flag (where the length of the program is `2m`).
