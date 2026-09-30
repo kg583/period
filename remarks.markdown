@@ -10,6 +10,12 @@ This submission was designed with three goals in mind:
 2. Code that is nearly impossible to read *and* write
 3. A language that is nonetheless computationally interesting
 
+### Running .
+
+Navigate to the `period` directory and run programs from the command-line as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_cnt>`; `--help` explains more of what each of those options mean. You can also use `python3 period ...` with the same options, one directory level up.
+
+Feel free to mess with .'s code by importing `instructions` and/or `util` into your own Python scripts. Tested with Python 3.10-3.12 (should work with whatever ships with Ubuntu past 22.04).
+
 ### Programs
 
 Programs are infinite, eventually periodic sequences of overlapping instructions represented by single Unicode characters. Execution proceeds in discrete timesteps, represented below going from left to right indefinitely. Such infinite programs are specified finitely in *comPact Periodic Program* notation (PPP), whose parsing proceeds as follows:
@@ -19,7 +25,7 @@ Programs are infinite, eventually periodic sequences of overlapping instructions
 
 Overlapping periods are permitted and lead to program superposition (see below). Future appearances of a character *must* follow its established period *exactly* for some number of repetitions, without holes or gaps.
 
-Note that it is possible for positions in the full period of a program to contain no instruction after the elaboration described above; these are simply no-ops.
+Note that it is possible for positions in the full period of a program to contain no instruction after the elaboration described above; these are simply no-ops. There are no comments or explicit no-ops.
 
 Some examples:
 ```
@@ -114,7 +120,8 @@ If you so choose to subject yourself to the torture of attempting to write . by 
 
 ### Computational Complexity
 
-We'll demonstrate the Turing completeness of . by simulating an [Echo Tag](https://esolangs.org/wiki/Echo_Tag) stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[1 ... ]`, in analogy to the argument given in Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
+
+We'll demonstrate the Turing completeness of . by simulating [Echo Tag](https://esolangs.org/wiki/Echo_Tag) stored in the river. An arbitrary *n*-Echo Tag program is given by an initial data queue and a list of productions, each exactly *n* bits. The initial data queue in our case can simply be the default stack, `[1 ... ]`, in analogy to the argument given in Lemma 7 of [this paper](https://arxiv.org/abs/1312.6700), so our program is really just a list of productions.
 
 A single loop of execution enqueues the next production if and only if the head of the data queue is `\1`, then dequeues the head bit. The following snippet performs the enqueueing step one bit a time, where the queue is stored on the stack backwards:
 ```
