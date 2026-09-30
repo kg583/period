@@ -13,7 +13,7 @@ This submission to the 2026 Obfuscated Programming Language Design Contest was d
 
 ### Running .
 
-Navigate to the `period` directory and run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_count>`; `--help` explains more of what each of those options mean, with default values corresponding to normal . execution with no input.
+Run programs from the command-line using the Python interpreter as `python3 __main__.py <filename here> -f <input_file> -i <raw_input> -d <debug_lines> -l <loop_count>`; `--help` explains more of what each of those options mean, with default values corresponding to normal . execution with no input.
 
 Feel free to mess with .'s code by importing `instructions` and/or `util` into your own Python scripts. Tested with Python 3.10-3.12 (Ubuntu 24.04 ships 3.12 by default).
 
